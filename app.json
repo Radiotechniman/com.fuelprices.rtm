@@ -1,7 +1,7 @@
 {
   "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
   "id": "com.fuelprices.rtm",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "compatibility": ">=12.4.0",
   "sdk": 3,
   "platforms": [
@@ -668,6 +668,601 @@
       ]
     }
   ],
+  "widgets": {
+    "cheapest-stations": {
+      "name": {
+        "en": "Cheapest fuel stations",
+        "nl": "Goedkoopste pompen"
+      },
+      "height": 340,
+      "transparent": false,
+      "settings": [
+        {
+          "id": "device",
+          "type": "autocomplete",
+          "title": {
+            "en": "Area device",
+            "nl": "Gebied-apparaat"
+          },
+          "hint": {
+            "en": "Leave empty to use the first area device.",
+            "nl": "Laat leeg om het eerste gebied-apparaat te gebruiken."
+          }
+        },
+        {
+          "id": "count",
+          "type": "dropdown",
+          "title": {
+            "en": "Number of stations",
+            "nl": "Aantal stations"
+          },
+          "value": "5",
+          "values": [
+            {
+              "id": "3",
+              "title": {
+                "en": "Top 3",
+                "nl": "Top 3"
+              }
+            },
+            {
+              "id": "5",
+              "title": {
+                "en": "Top 5",
+                "nl": "Top 5"
+              }
+            },
+            {
+              "id": "8",
+              "title": {
+                "en": "Top 8",
+                "nl": "Top 8"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sort",
+          "type": "dropdown",
+          "title": {
+            "en": "Sort by",
+            "nl": "Sorteren op"
+          },
+          "value": "price",
+          "values": [
+            {
+              "id": "price",
+              "title": {
+                "en": "Lowest price",
+                "nl": "Laagste prijs"
+              }
+            },
+            {
+              "id": "distance",
+              "title": {
+                "en": "Shortest distance",
+                "nl": "Kortste afstand"
+              }
+            }
+          ]
+        },
+        {
+          "id": "show_sparkline",
+          "type": "checkbox",
+          "title": {
+            "en": "Show 7-day price trend",
+            "nl": "7-daagse prijstrend tonen"
+          },
+          "value": true
+        },
+        {
+          "id": "show_savings",
+          "type": "checkbox",
+          "title": {
+            "en": "Show 50L savings vs. average",
+            "nl": "Besparing op 50L t.o.v. gemiddelde tonen"
+          },
+          "value": true
+        }
+      ],
+      "api": {
+        "getData": {
+          "method": "GET",
+          "path": "/"
+        },
+        "refresh": {
+          "method": "POST",
+          "path": "/refresh"
+        }
+      },
+      "id": "cheapest-stations"
+    },
+    "compare-prices": {
+      "name": {
+        "en": "Compare 2 fuel prices",
+        "nl": "Vergelijk 2 pompen"
+      },
+      "height": 182,
+      "transparent": false,
+      "settings": [
+        {
+          "id": "device_a",
+          "type": "autocomplete",
+          "title": {
+            "en": "First location / station (A)",
+            "nl": "Eerste locatie / pomp (A)"
+          },
+          "hint": {
+            "en": "Leave empty to use the first device.",
+            "nl": "Laat leeg voor het eerste apparaat."
+          }
+        },
+        {
+          "id": "device_b",
+          "type": "autocomplete",
+          "title": {
+            "en": "Second location / station (B)",
+            "nl": "Tweede locatie / pomp (B)"
+          },
+          "hint": {
+            "en": "Leave empty to use the second device.",
+            "nl": "Laat leeg voor het tweede apparaat."
+          }
+        },
+        {
+          "id": "fuel",
+          "type": "dropdown",
+          "title": {
+            "en": "Fuel type (for stations)",
+            "nl": "Brandstof (bij tankstations)"
+          },
+          "value": "auto",
+          "values": [
+            {
+              "id": "auto",
+              "title": {
+                "en": "Automatic (first fuel)",
+                "nl": "Automatisch (eerste brandstof)"
+              }
+            },
+            {
+              "id": "EURO95",
+              "title": {
+                "en": "Euro 95 (E10)",
+                "nl": "Euro 95 (E10)"
+              }
+            },
+            {
+              "id": "EURO98",
+              "title": {
+                "en": "Super Plus 98 (E5)",
+                "nl": "Super Plus 98 (E5)"
+              }
+            },
+            {
+              "id": "DIESEL",
+              "title": {
+                "en": "Diesel (B7)",
+                "nl": "Diesel (B7)"
+              }
+            },
+            {
+              "id": "DIESEL_SPECIAL",
+              "title": {
+                "en": "Diesel Special",
+                "nl": "Diesel Special"
+              }
+            },
+            {
+              "id": "AUTOGAS",
+              "title": {
+                "en": "LPG",
+                "nl": "LPG"
+              }
+            },
+            {
+              "id": "CNG",
+              "title": {
+                "en": "CNG",
+                "nl": "CNG"
+              }
+            }
+          ]
+        },
+        {
+          "id": "liters",
+          "type": "number",
+          "title": {
+            "en": "Tank size for savings (liters)",
+            "nl": "Tankinhoud voor besparing (liter)"
+          },
+          "value": 50,
+          "min": 5,
+          "max": 200
+        }
+      ],
+      "api": {
+        "getData": {
+          "method": "GET",
+          "path": "/"
+        },
+        "refresh": {
+          "method": "POST",
+          "path": "/refresh"
+        }
+      },
+      "id": "compare-prices"
+    },
+    "fuel-gauge": {
+      "name": {
+        "en": "Refuel or wait? (Gauge)",
+        "nl": "Tanken of wachten? (Prijsmeter)"
+      },
+      "height": 230,
+      "transparent": false,
+      "settings": [
+        {
+          "id": "device",
+          "type": "autocomplete",
+          "title": {
+            "en": "Area device",
+            "nl": "Gebied-apparaat"
+          },
+          "hint": {
+            "en": "Leave empty to use the first area device.",
+            "nl": "Laat leeg om het eerste gebied-apparaat te gebruiken."
+          }
+        },
+        {
+          "id": "show_station",
+          "type": "checkbox",
+          "title": {
+            "en": "Show cheapest station",
+            "nl": "Goedkoopste station tonen"
+          },
+          "value": true
+        }
+      ],
+      "api": {
+        "getData": {
+          "method": "GET",
+          "path": "/"
+        },
+        "refresh": {
+          "method": "POST",
+          "path": "/refresh"
+        }
+      },
+      "id": "fuel-gauge"
+    },
+    "fuel-overview": {
+      "name": {
+        "en": "Fuel prices overview",
+        "nl": "Brandstofoverzicht"
+      },
+      "height": 220,
+      "transparent": false,
+      "settings": [
+        {
+          "id": "filter",
+          "type": "dropdown",
+          "title": {
+            "en": "Devices to show",
+            "nl": "Te tonen apparaten"
+          },
+          "value": "all",
+          "values": [
+            {
+              "id": "all",
+              "title": {
+                "en": "All devices",
+                "nl": "Alle apparaten"
+              }
+            },
+            {
+              "id": "area",
+              "title": {
+                "en": "Areas only",
+                "nl": "Alleen gebieden"
+              }
+            },
+            {
+              "id": "station",
+              "title": {
+                "en": "Stations only",
+                "nl": "Alleen tankstations"
+              }
+            }
+          ]
+        },
+        {
+          "id": "show_change",
+          "type": "checkbox",
+          "title": {
+            "en": "Show change vs. yesterday",
+            "nl": "Verschil met gisteren tonen"
+          },
+          "value": true
+        }
+      ],
+      "api": {
+        "getData": {
+          "method": "GET",
+          "path": "/"
+        },
+        "refresh": {
+          "method": "POST",
+          "path": "/refresh"
+        }
+      },
+      "id": "fuel-overview"
+    },
+    "price-chart": {
+      "name": {
+        "en": "7-day price chart",
+        "nl": "7-daagse prijsgrafiek"
+      },
+      "height": 236,
+      "transparent": false,
+      "settings": [
+        {
+          "id": "device",
+          "type": "autocomplete",
+          "title": {
+            "en": "Area device",
+            "nl": "Gebied-apparaat"
+          },
+          "hint": {
+            "en": "Leave empty to use the first area device.",
+            "nl": "Laat leeg om het eerste gebied-apparaat te gebruiken."
+          }
+        },
+        {
+          "id": "show_average",
+          "type": "checkbox",
+          "title": {
+            "en": "Show area average line",
+            "nl": "Stippellijn voor gemiddelde tonen"
+          },
+          "value": true
+        },
+        {
+          "id": "target_price",
+          "type": "number",
+          "title": {
+            "en": "Target price line (€/L, 0 = off)",
+            "nl": "Richtprijslijn (€/L, 0 = uit)"
+          },
+          "value": 0,
+          "min": 0,
+          "max": 5
+        }
+      ],
+      "api": {
+        "getData": {
+          "method": "GET",
+          "path": "/"
+        },
+        "refresh": {
+          "method": "POST",
+          "path": "/refresh"
+        }
+      },
+      "id": "price-chart"
+    },
+    "single-price": {
+      "name": {
+        "en": "Single fuel price",
+        "nl": "Enkele brandstofprijs"
+      },
+      "height": 112,
+      "transparent": false,
+      "settings": [
+        {
+          "id": "device",
+          "type": "autocomplete",
+          "title": {
+            "en": "Device",
+            "nl": "Apparaat"
+          },
+          "hint": {
+            "en": "Area or fuel station device. Leave empty to use the first device.",
+            "nl": "Gebied- of tankstation-apparaat. Laat leeg voor het eerste apparaat."
+          }
+        },
+        {
+          "id": "fuel",
+          "type": "dropdown",
+          "title": {
+            "en": "Fuel type (for stations)",
+            "nl": "Brandstof (bij tankstation)"
+          },
+          "value": "auto",
+          "values": [
+            {
+              "id": "auto",
+              "title": {
+                "en": "Automatic (first fuel)",
+                "nl": "Automatisch (eerste brandstof)"
+              }
+            },
+            {
+              "id": "EURO95",
+              "title": {
+                "en": "Euro 95 (E10)",
+                "nl": "Euro 95 (E10)"
+              }
+            },
+            {
+              "id": "EURO98",
+              "title": {
+                "en": "Super Plus 98 (E5)",
+                "nl": "Super Plus 98 (E5)"
+              }
+            },
+            {
+              "id": "DIESEL",
+              "title": {
+                "en": "Diesel (B7)",
+                "nl": "Diesel (B7)"
+              }
+            },
+            {
+              "id": "DIESEL_SPECIAL",
+              "title": {
+                "en": "Diesel Special",
+                "nl": "Diesel Special"
+              }
+            },
+            {
+              "id": "AUTOGAS",
+              "title": {
+                "en": "LPG",
+                "nl": "LPG"
+              }
+            },
+            {
+              "id": "CNG",
+              "title": {
+                "en": "CNG",
+                "nl": "CNG"
+              }
+            }
+          ]
+        },
+        {
+          "id": "target_price",
+          "type": "number",
+          "title": {
+            "en": "Target price (€/L, 0 = off)",
+            "nl": "Richtprijs (€/L, 0 = uit)"
+          },
+          "hint": {
+            "en": "Highlights the widget green when the price is at or below this value.",
+            "nl": "Licht de widget groen op wanneer de prijs op of onder dit bedrag ligt."
+          },
+          "value": 0,
+          "min": 0,
+          "max": 5
+        },
+        {
+          "id": "show_sparkline",
+          "type": "checkbox",
+          "title": {
+            "en": "Show subtle background trend",
+            "nl": "Subtiele achtergrond-trendlijn tonen"
+          },
+          "value": true
+        },
+        {
+          "id": "show_change",
+          "type": "checkbox",
+          "title": {
+            "en": "Show change vs. yesterday",
+            "nl": "Verschil met gisteren tonen"
+          },
+          "value": true
+        }
+      ],
+      "api": {
+        "getData": {
+          "method": "GET",
+          "path": "/"
+        },
+        "refresh": {
+          "method": "POST",
+          "path": "/refresh"
+        }
+      },
+      "id": "single-price"
+    },
+    "station-board": {
+      "name": {
+        "en": "Station price board",
+        "nl": "Tankstation prijzenbord"
+      },
+      "height": 260,
+      "transparent": false,
+      "settings": [
+        {
+          "id": "device",
+          "type": "autocomplete",
+          "title": {
+            "en": "Fuel station",
+            "nl": "Tankstation"
+          },
+          "hint": {
+            "en": "Leave empty to use the first fuel station.",
+            "nl": "Laat leeg om het eerste tankstation te gebruiken."
+          }
+        },
+        {
+          "id": "show_range",
+          "type": "checkbox",
+          "title": {
+            "en": "Show lowest/highest price range",
+            "nl": "Bandbreedte laagste/hoogste ooit tonen"
+          },
+          "value": true
+        }
+      ],
+      "api": {
+        "getData": {
+          "method": "GET",
+          "path": "/"
+        },
+        "refresh": {
+          "method": "POST",
+          "path": "/refresh"
+        }
+      },
+      "id": "station-board"
+    },
+    "tank-cost": {
+      "name": {
+        "en": "Full tank cost",
+        "nl": "Volle tank-kosten"
+      },
+      "height": 190,
+      "transparent": false,
+      "settings": [
+        {
+          "id": "device",
+          "type": "autocomplete",
+          "title": {
+            "en": "Area device",
+            "nl": "Gebied-apparaat"
+          },
+          "hint": {
+            "en": "Leave empty to use the first area device.",
+            "nl": "Laat leeg om het eerste gebied-apparaat te gebruiken."
+          }
+        },
+        {
+          "id": "liters",
+          "type": "number",
+          "title": {
+            "en": "Tank size (liters)",
+            "nl": "Tankinhoud (liter)"
+          },
+          "value": 50,
+          "min": 5,
+          "max": 200
+        }
+      ],
+      "api": {
+        "getData": {
+          "method": "GET",
+          "path": "/"
+        },
+        "refresh": {
+          "method": "POST",
+          "path": "/refresh"
+        }
+      },
+      "id": "tank-cost"
+    }
+  },
   "capabilities": {
     "fuel_last_update": {
       "icon": "/assets/icon.svg",

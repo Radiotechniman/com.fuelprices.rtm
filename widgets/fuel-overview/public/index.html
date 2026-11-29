@@ -1,0 +1,345 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    * { box-sizing: border-box; }
+    body.homey-widget {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--homey-text-color, #1c1c1e);
+      background-color: var(--homey-background-color, #ffffff);
+      overflow: hidden;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .refresh-btn {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--homey-line-color, rgba(128, 128, 128, 0.22));
+      background: rgba(128, 128, 128, 0.07);
+      color: var(--homey-text-color-light, rgba(128, 128, 128, 0.9));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+    .refresh-btn:active { transform: scale(0.92); }
+    .refresh-btn.spinning svg { animation: spin 0.8s linear infinite; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .section-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--homey-text-color-light, rgba(128, 128, 128, 0.8));
+      margin: 8px 0 5px;
+    }
+    .section-label:first-of-type { margin-top: 0; }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: rgba(128, 128, 128, 0.065);
+    }
+
+    .badge {
+      flex-shrink: 0;
+      min-width: 34px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: #ffffff;
+      background: #1B7F5C;
+    }
+    .badge.EURO95 { background: #1B7F5C; }
+    .badge.EURO98 { background: #0F766E; }
+    .badge.DIESEL { background: #2D333B; }
+    .badge.DIESEL_SPECIAL { background: #2D333B; color: #FBBF24; }
+    .badge.AUTOGAS { background: #2563EB; }
+    .badge.CNG { background: #0284C7; }
+
+    .info { flex: 1; min-width: 0; }
+    .name {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .meta {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--homey-text-color-light, rgba(128, 128, 128, 0.9));
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dot.open { background: #1B7F5C; }
+    .dot.closed { background: #d9483b; }
+
+    .right {
+      flex-shrink: 0;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .price {
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.1;
+      color: #1B7F5C;
+    }
+    .price .cur { font-size: 11px; font-weight: 700; margin-right: 1px; opacity: 0.8; }
+    .price .frac { font-size: 10px; font-weight: 700; vertical-align: super; margin-left: 0.5px; }
+
+    .change {
+      font-size: 10px;
+      font-weight: 600;
+      margin-top: 1px;
+      color: var(--homey-text-color-light, rgba(128, 128, 128, 0.85));
+    }
+    .change.down { color: #1B7F5C; }
+    .change.up { color: #d9483b; }
+
+    .empty {
+      padding: 20px 8px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--homey-text-color-light, rgba(128, 128, 128, 0.9));
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body class="homey-widget">
+  <div id="root"></div>
+
+  <script type="text/javascript">
+    function onHomeyReady(Homey) {
+      var root = document.getElementById('root');
+      var settings = Homey.getSettings() || {};
+      var filter = settings.filter || 'all';
+      var showChange = settings.show_change !== false;
+      var readySent = false;
+      var refreshing = false;
+
+      var t = function (key) { return Homey.__(key); };
+      var dec = t('widget.decimal_sep') || ',';
+
+      var BADGES = {
+        EURO95: 'E10',
+        EURO98: 'E5',
+        DIESEL: 'B7',
+        DIESEL_SPECIAL: 'B7+',
+        AUTOGAS: 'LPG',
+        CNG: 'CNG',
+      };
+
+      function fmtNum(val, digits) {
+        return Number(val).toFixed(digits).replace('.', dec);
+      }
+
+      function el(tag, cls, text) {
+        var node = document.createElement(tag);
+        if (cls) node.className = cls;
+        if (text !== undefined && text !== null) node.textContent = text;
+        return node;
+      }
+
+      function createPriceEl(value) {
+        var wrap = el('div', 'price');
+        if (typeof value !== 'number') {
+          wrap.textContent = '-';
+          return wrap;
+        }
+        var fixed = value.toFixed(3);
+        var main = fixed.slice(0, -1).replace('.', dec);
+        var third = fixed.slice(-1);
+        wrap.appendChild(el('span', 'cur', '\u20AC'));
+        wrap.appendChild(el('span', 'main', main));
+        wrap.appendChild(el('sup', 'frac', third));
+        return wrap;
+      }
+
+      function createRefreshButton(onClick) {
+        var btn = el('button', 'refresh-btn');
+        btn.type = 'button';
+        btn.setAttribute('aria-label', t('widget.refresh'));
+        btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>';
+        if (refreshing) btn.classList.add('spinning');
+        btn.addEventListener('click', onClick);
+        return btn;
+      }
+
+      function syncHeight() {
+        requestAnimationFrame(function () {
+          var cs = window.getComputedStyle(document.body);
+          var pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+          var h = Math.max(96, Math.ceil(root.getBoundingClientRect().height + pad));
+          if (!readySent) {
+            readySent = true;
+            Homey.ready({ height: h });
+          } else {
+            Homey.setHeight(h);
+          }
+        });
+      }
+
+      function render(data) {
+        root.innerHTML = '';
+
+        var header = el('div', 'header');
+        header.appendChild(el('div', 'title', t('widget.overview_title')));
+        header.appendChild(createRefreshButton(doRefresh));
+        root.appendChild(header);
+
+        if (!data || data.empty) {
+          root.appendChild(el('div', 'empty', t('widget.no_devices')));
+          syncHeight();
+          return;
+        }
+
+        var both = data.areas.length > 0 && data.stations.length > 0;
+
+        if (data.areas.length > 0) {
+          if (both) root.appendChild(el('div', 'section-label', t('widget.areas')));
+          var aList = el('div', 'list');
+          data.areas.forEach(function (a) {
+            var item = el('div', 'item');
+            var badge = BADGES[a.fuelType] || (a.fuelType || 'FUEL').slice(0, 4);
+            item.appendChild(el('span', 'badge ' + (a.fuelType || ''), badge));
+
+            var info = el('div', 'info');
+            info.appendChild(el('div', 'name', a.name));
+            var subParts = [];
+            if (a.cheapestStation) subParts.push(a.cheapestStation);
+            if (typeof a.cheapestDistance === 'number') subParts.push(fmtNum(a.cheapestDistance, 1) + ' km');
+            info.appendChild(el('div', 'meta', subParts.join(' \u00B7 ') || t('widget.waiting_data')));
+            item.appendChild(info);
+
+            var right = el('div', 'right');
+            right.appendChild(createPriceEl(a.lowestPrice));
+            if (showChange && typeof a.changeDay === 'number') {
+              var cls = 'change';
+              var arrow = '';
+              if (a.changeDay < -0.0005) { cls += ' down'; arrow = '\u2193 '; }
+              else if (a.changeDay > 0.0005) { cls += ' up'; arrow = '\u2191 +'; }
+              var sign = a.changeDay < 0 ? '-' : '';
+              right.appendChild(el('div', cls, arrow + sign + '\u20AC' + fmtNum(Math.abs(a.changeDay), 3)));
+            }
+            item.appendChild(right);
+            aList.appendChild(item);
+          });
+          root.appendChild(aList);
+        }
+
+        if (data.stations.length > 0) {
+          if (both) root.appendChild(el('div', 'section-label', t('widget.stations_heading')));
+          var sList = el('div', 'list');
+          data.stations.forEach(function (s) {
+            var item = el('div', 'item');
+            var fuel = s.primaryFuel;
+            var badge = fuel ? (BADGES[fuel.type] || fuel.type.slice(0, 4)) : 'FUEL';
+            item.appendChild(el('span', 'badge ' + (fuel ? fuel.type : ''), badge));
+
+            var info = el('div', 'info');
+            var cleanName = s.name.replace(/\s*\([^)]*km\)\s*$/, '');
+            info.appendChild(el('div', 'name', cleanName));
+
+            var meta = el('div', 'meta');
+            if (s.open === true || s.open === false) {
+              meta.appendChild(el('span', 'dot ' + (s.open ? 'open' : 'closed')));
+            }
+            var parts = [];
+            if (fuel) parts.push(fuel.label);
+            if (s.fuelCount > 1) parts.push('+' + (s.fuelCount - 1));
+            meta.appendChild(el('span', null, parts.join(' \u00B7 ') || s.address));
+            info.appendChild(meta);
+            item.appendChild(info);
+
+            var right = el('div', 'right');
+            right.appendChild(createPriceEl(fuel ? fuel.price : null));
+            item.appendChild(right);
+            sList.appendChild(item);
+          });
+          root.appendChild(sList);
+        }
+
+        syncHeight();
+      }
+
+      function fetchAndRender() {
+        var qs = '?filter=' + encodeURIComponent(filter);
+        Homey.api('GET', '/' + qs, {})
+          .then(render)
+          .catch(function () {
+            root.innerHTML = '';
+            root.appendChild(el('div', 'empty', t('widget.load_error')));
+            syncHeight();
+          });
+      }
+
+      function doRefresh() {
+        if (refreshing) return;
+        refreshing = true;
+        var btn = root.querySelector('.refresh-btn');
+        if (btn) btn.classList.add('spinning');
+        Homey.api('POST', '/refresh', { filter: filter })
+          .then(function (data) {
+            refreshing = false;
+            render(data);
+          })
+          .catch(function () {
+            refreshing = false;
+            fetchAndRender();
+          });
+      }
+
+      Homey.on('fuel_prices_updated', function () {
+        fetchAndRender();
+      });
+
+      fetchAndRender();
+    }
+  </script>
+</body>
+</html>

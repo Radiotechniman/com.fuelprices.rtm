@@ -2,6 +2,8 @@
 
 const Homey = require('homey');
 const { fetchStations } = require('../../lib/anwb');
+const { label } = require('../../lib/fuels');
+const { isOpenNow } = require('../../lib/hours');
 const { formatStamp } = require('../../lib/time');
 const { DAY, WEEK, record, priceAgo, round3 } = require('../../lib/history');
 
@@ -10,6 +12,7 @@ module.exports = class AreaDevice extends Homey.Device {
   async onInit() {
     this.timer = null;
     this.deleted = false;
+    this.lastStations = null;
     if (!this.hasCapability('fuel_last_update')) await this.addCapability('fuel_last_update');
     this.reschedule();
     // Respect auto_refresh=false on app restarts; a newly added device defaults to auto_refresh=true.
@@ -155,6 +158,85 @@ module.exports = class AreaDevice extends Homey.Device {
         .trigger(this, { price, station: cheapest.title })
         .catch(this.error);
     }
+
+    // Keep the full station list in memory for dashboard widgets without extra API calls.
+    this.lastStations = priced.map(s => ({
+      id: s.id,
+      title: s.title,
+      address: s.address,
+      city: s.city,
+      distanceKm: Math.round(s.distanceKm * 10) / 10,
+      price: s.prices[fuelType],
+      openingHours: s.openingHours,
+    }));
+
+    this.homey.app.notifyWidgets({ driver: 'area', deviceId: this.getId() });
+  }
+
+  getWidgetData({ count = 5, sort = 'price' } = {}) {
+    const { fuelType } = this.getStore();
+    const tz = this.homey.clock.getTimezone();
+    const lowestPrice = this.getCapabilityValue('measure_fuel_price');
+    const averagePrice = this.getCapabilityValue('fuel_price_average');
+    const limit = Math.max(1, Math.min(10, Number(count) || 5));
+
+    let stations = [];
+    if (Array.isArray(this.lastStations) && this.lastStations.length > 0) {
+      const sorted = [...this.lastStations].sort((a, b) => (
+        sort === 'distance'
+          ? (a.distanceKm - b.distanceKm) || (a.price - b.price)
+          : (a.price - b.price) || (a.distanceKm - b.distanceKm)
+      ));
+      const basePrice = lowestPrice ?? sorted[0].price;
+      stations = sorted.slice(0, limit).map(s => ({
+        id: s.id,
+        title: s.title,
+        address: s.address,
+        distanceKm: s.distanceKm,
+        price: s.price,
+        delta: round3(s.price - basePrice),
+        open: isOpenNow(s.openingHours, tz),
+      }));
+    } else if (lowestPrice != null) {
+      stations = [{
+        id: 'cheapest',
+        title: this.getCapabilityValue('fuel_station_name') || '-',
+        address: this.getCapabilityValue('fuel_station_address') || '',
+        distanceKm: this.getCapabilityValue('fuel_station_distance'),
+        price: lowestPrice,
+        delta: 0,
+        open: null,
+      }];
+    }
+
+    const rawHistory = this.getStoreValue('history') || [];
+    const maxPoints = 48;
+    let history = rawHistory;
+    if (rawHistory.length > maxPoints) {
+      const step = (rawHistory.length - 1) / (maxPoints - 1);
+      history = Array.from({ length: maxPoints }, (_, i) => rawHistory[Math.round(i * step)]);
+    }
+
+    return {
+      deviceId: this.getId(),
+      name: this.getName(),
+      fuelType: fuelType || '',
+      fuelLabel: label(fuelType),
+      address: this.getSetting('address') || '',
+      radius: this.getSetting('radius'),
+      lowestPrice,
+      averagePrice,
+      lowestEver: this.getCapabilityValue('fuel_price_lowest_ever'),
+      highestEver: this.getCapabilityValue('fuel_price_highest_ever'),
+      changeDay: this.getCapabilityValue('fuel_price_change_day'),
+      changeWeek: this.getCapabilityValue('fuel_price_change_week'),
+      cheapestStation: this.getCapabilityValue('fuel_station_name'),
+      cheapestDistance: this.getCapabilityValue('fuel_station_distance'),
+      stationCount: this.getCapabilityValue('fuel_station_count'),
+      lastUpdate: this.getCapabilityValue('fuel_last_update'),
+      history,
+      stations,
+    };
   }
 
 };

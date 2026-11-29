@@ -1,0 +1,41 @@
+{
+  "name": {
+    "en": "Station price board",
+    "nl": "Tankstation prijzenbord"
+  },
+  "height": 260,
+  "transparent": false,
+  "settings": [
+    {
+      "id": "device",
+      "type": "autocomplete",
+      "title": {
+        "en": "Fuel station",
+        "nl": "Tankstation"
+      },
+      "hint": {
+        "en": "Leave empty to use the first fuel station.",
+        "nl": "Laat leeg om het eerste tankstation te gebruiken."
+      }
+    },
+    {
+      "id": "show_range",
+      "type": "checkbox",
+      "title": {
+        "en": "Show lowest/highest price range",
+        "nl": "Bandbreedte laagste/hoogste ooit tonen"
+      },
+      "value": true
+    }
+  ],
+  "api": {
+    "getData": {
+      "method": "GET",
+      "path": "/"
+    },
+    "refresh": {
+      "method": "POST",
+      "path": "/refresh"
+    }
+  }
+}

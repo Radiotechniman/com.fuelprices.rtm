@@ -1,0 +1,125 @@
+{
+  "name": {
+    "en": "Single fuel price",
+    "nl": "Enkele brandstofprijs"
+  },
+  "height": 112,
+  "transparent": false,
+  "settings": [
+    {
+      "id": "device",
+      "type": "autocomplete",
+      "title": {
+        "en": "Device",
+        "nl": "Apparaat"
+      },
+      "hint": {
+        "en": "Area or fuel station device. Leave empty to use the first device.",
+        "nl": "Gebied- of tankstation-apparaat. Laat leeg voor het eerste apparaat."
+      }
+    },
+    {
+      "id": "fuel",
+      "type": "dropdown",
+      "title": {
+        "en": "Fuel type (for stations)",
+        "nl": "Brandstof (bij tankstation)"
+      },
+      "value": "auto",
+      "values": [
+        {
+          "id": "auto",
+          "title": {
+            "en": "Automatic (first fuel)",
+            "nl": "Automatisch (eerste brandstof)"
+          }
+        },
+        {
+          "id": "EURO95",
+          "title": {
+            "en": "Euro 95 (E10)",
+            "nl": "Euro 95 (E10)"
+          }
+        },
+        {
+          "id": "EURO98",
+          "title": {
+            "en": "Super Plus 98 (E5)",
+            "nl": "Super Plus 98 (E5)"
+          }
+        },
+        {
+          "id": "DIESEL",
+          "title": {
+            "en": "Diesel (B7)",
+            "nl": "Diesel (B7)"
+          }
+        },
+        {
+          "id": "DIESEL_SPECIAL",
+          "title": {
+            "en": "Diesel Special",
+            "nl": "Diesel Special"
+          }
+        },
+        {
+          "id": "AUTOGAS",
+          "title": {
+            "en": "LPG",
+            "nl": "LPG"
+          }
+        },
+        {
+          "id": "CNG",
+          "title": {
+            "en": "CNG",
+            "nl": "CNG"
+          }
+        }
+      ]
+    },
+    {
+      "id": "target_price",
+      "type": "number",
+      "title": {
+        "en": "Target price (€/L, 0 = off)",
+        "nl": "Richtprijs (€/L, 0 = uit)"
+      },
+      "hint": {
+        "en": "Highlights the widget green when the price is at or below this value.",
+        "nl": "Licht de widget groen op wanneer de prijs op of onder dit bedrag ligt."
+      },
+      "value": 0,
+      "min": 0,
+      "max": 5
+    },
+    {
+      "id": "show_sparkline",
+      "type": "checkbox",
+      "title": {
+        "en": "Show subtle background trend",
+        "nl": "Subtiele achtergrond-trendlijn tonen"
+      },
+      "value": true
+    },
+    {
+      "id": "show_change",
+      "type": "checkbox",
+      "title": {
+        "en": "Show change vs. yesterday",
+        "nl": "Verschil met gisteren tonen"
+      },
+      "value": true
+    }
+  ],
+  "api": {
+    "getData": {
+      "method": "GET",
+      "path": "/"
+    },
+    "refresh": {
+      "method": "POST",
+      "path": "/refresh"
+    }
+  }
+}

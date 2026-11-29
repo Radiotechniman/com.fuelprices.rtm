@@ -1,0 +1,61 @@
+{
+  "name": {
+    "en": "Fuel prices overview",
+    "nl": "Brandstofoverzicht"
+  },
+  "height": 220,
+  "transparent": false,
+  "settings": [
+    {
+      "id": "filter",
+      "type": "dropdown",
+      "title": {
+        "en": "Devices to show",
+        "nl": "Te tonen apparaten"
+      },
+      "value": "all",
+      "values": [
+        {
+          "id": "all",
+          "title": {
+            "en": "All devices",
+            "nl": "Alle apparaten"
+          }
+        },
+        {
+          "id": "area",
+          "title": {
+            "en": "Areas only",
+            "nl": "Alleen gebieden"
+          }
+        },
+        {
+          "id": "station",
+          "title": {
+            "en": "Stations only",
+            "nl": "Alleen tankstations"
+          }
+        }
+      ]
+    },
+    {
+      "id": "show_change",
+      "type": "checkbox",
+      "title": {
+        "en": "Show change vs. yesterday",
+        "nl": "Verschil met gisteren tonen"
+      },
+      "value": true
+    }
+  ],
+  "api": {
+    "getData": {
+      "method": "GET",
+      "path": "/"
+    },
+    "refresh": {
+      "method": "POST",
+      "path": "/refresh"
+    }
+  }
+}

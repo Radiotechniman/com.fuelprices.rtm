@@ -1,0 +1,107 @@
+{
+  "name": {
+    "en": "Cheapest fuel stations",
+    "nl": "Goedkoopste pompen"
+  },
+  "height": 340,
+  "transparent": false,
+  "settings": [
+    {
+      "id": "device",
+      "type": "autocomplete",
+      "title": {
+        "en": "Area device",
+        "nl": "Gebied-apparaat"
+      },
+      "hint": {
+        "en": "Leave empty to use the first area device.",
+        "nl": "Laat leeg om het eerste gebied-apparaat te gebruiken."
+      }
+    },
+    {
+      "id": "count",
+      "type": "dropdown",
+      "title": {
+        "en": "Number of stations",
+        "nl": "Aantal stations"
+      },
+      "value": "5",
+      "values": [
+        {
+          "id": "3",
+          "title": {
+            "en": "Top 3",
+            "nl": "Top 3"
+          }
+        },
+        {
+          "id": "5",
+          "title": {
+            "en": "Top 5",
+            "nl": "Top 5"
+          }
+        },
+        {
+          "id": "8",
+          "title": {
+            "en": "Top 8",
+            "nl": "Top 8"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sort",
+      "type": "dropdown",
+      "title": {
+        "en": "Sort by",
+        "nl": "Sorteren op"
+      },
+      "value": "price",
+      "values": [
+        {
+          "id": "price",
+          "title": {
+            "en": "Lowest price",
+            "nl": "Laagste prijs"
+          }
+        },
+        {
+          "id": "distance",
+          "title": {
+            "en": "Shortest distance",
+            "nl": "Kortste afstand"
+          }
+        }
+      ]
+    },
+    {
+      "id": "show_sparkline",
+      "type": "checkbox",
+      "title": {
+        "en": "Show 7-day price trend",
+        "nl": "7-daagse prijstrend tonen"
+      },
+      "value": true
+    },
+    {
+      "id": "show_savings",
+      "type": "checkbox",
+      "title": {
+        "en": "Show 50L savings vs. average",
+        "nl": "Besparing op 50L t.o.v. gemiddelde tonen"
+      },
+      "value": true
+    }
+  ],
+  "api": {
+    "getData": {
+      "method": "GET",
+      "path": "/"
+    },
+    "refresh": {
+      "method": "POST",
+      "path": "/refresh"
+    }
+  }
+}

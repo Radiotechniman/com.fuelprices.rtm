@@ -1,0 +1,43 @@
+{
+  "name": {
+    "en": "Full tank cost",
+    "nl": "Volle tank-kosten"
+  },
+  "height": 190,
+  "transparent": false,
+  "settings": [
+    {
+      "id": "device",
+      "type": "autocomplete",
+      "title": {
+        "en": "Area device",
+        "nl": "Gebied-apparaat"
+      },
+      "hint": {
+        "en": "Leave empty to use the first area device.",
+        "nl": "Laat leeg om het eerste gebied-apparaat te gebruiken."
+      }
+    },
+    {
+      "id": "liters",
+      "type": "number",
+      "title": {
+        "en": "Tank size (liters)",
+        "nl": "Tankinhoud (liter)"
+      },
+      "value": 50,
+      "min": 5,
+      "max": 200
+    }
+  ],
+  "api": {
+    "getData": {
+      "method": "GET",
+      "path": "/"
+    },
+    "refresh": {
+      "method": "POST",
+      "path": "/refresh"
+    }
+  }
+}

@@ -6,5 +6,9 @@
   "1.0.1": {
     "en": "Fixed automatic refresh still running when disabled, regenerated app and driver icons with the droplet design, improved opening hours (24/7 and overnight), moved activity log to memory, and added Homey Community forum link.",
     "nl": "Opgelost dat automatisch verversen soms toch bleef draaien als dit uit stond, app- en driver-iconen opnieuw gegenereerd met de druppel, openingstijden verbeterd (24/7 en nachtelijk), activiteitenlog in geheugen verplaatst en link naar het Homey Community-forum toegevoegd."
+  },
+  "1.1.0": {
+    "en": "Added 8 Homey Dashboard widgets: cheapest stations list, station price board, fuel prices overview, single fuel price, refuel-or-wait gauge, full tank cost calculator, 7-day price chart, and 2-station comparison.",
+    "nl": "8 Homey Dashboard-widgets toegevoegd: goedkoopste pompen, tankstation prijzenbord, brandstofoverzicht, enkele brandstofprijs, tanken-of-wachten prijsmeter, volle tank-kosten, 7-daagse prijsgrafiek en vergelijk 2 pompen."
   }
 }

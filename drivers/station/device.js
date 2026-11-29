@@ -2,7 +2,7 @@
 
 const Homey = require('homey');
 const { fetchStations } = require('../../lib/anwb');
-const { label, subId } = require('../../lib/fuels');
+const { label, subId, sortRank } = require('../../lib/fuels');
 const { isOpenNow } = require('../../lib/hours');
 const { formatStamp } = require('../../lib/time');
 const { round3 } = require('../../lib/history');
@@ -15,6 +15,7 @@ module.exports = class StationDevice extends Homey.Device {
   async onInit() {
     this.timer = null;
     this.deleted = false;
+    this.lastOpeningHours = null;
     this.reschedule();
     // Respect auto_refresh=false on app restarts; a newly added device defaults to auto_refresh=true.
     if (this.getSetting('auto_refresh') !== false) {
@@ -149,11 +150,53 @@ module.exports = class StationDevice extends Homey.Device {
     await this.ensureCapability('fuel_last_update');
     await this.setCapabilityValue('fuel_last_update', formatStamp(new Date(), this.homey.clock.getTimezone()));
 
+    this.lastOpeningHours = station.openingHours || null;
     const open = isOpenNow(station.openingHours, this.homey.clock.getTimezone());
     if (open !== null) {
       await this.ensureCapability('fuel_station_open');
       await this.setCapabilityValue('fuel_station_open', open);
     }
+
+    this.homey.app.notifyWidgets({ driver: 'station', deviceId: this.getId() });
+  }
+
+  getWidgetData() {
+    const known = this.getStore().fuels || [];
+    const fuels = known
+      .map(f => {
+        const sub = subId(f.type);
+        const cap = `measure_fuel_price.${sub}`;
+        const price = this.hasCapability(cap) ? this.getCapabilityValue(cap) : null;
+        if (typeof price !== 'number') return null;
+        const lowCap = `fuel_price_lowest_ever.${sub}`;
+        const highCap = `fuel_price_highest_ever.${sub}`;
+        return {
+          type: f.type,
+          label: f.label || label(f.type),
+          price,
+          lowestEver: this.hasCapability(lowCap) ? this.getCapabilityValue(lowCap) : null,
+          highestEver: this.hasCapability(highCap) ? this.getCapabilityValue(highCap) : null,
+        };
+      })
+      .filter(Boolean)
+      .sort((a, b) => sortRank(a.type) - sortRank(b.type));
+
+    let open = null;
+    if (this.lastOpeningHours) {
+      open = isOpenNow(this.lastOpeningHours, this.homey.clock.getTimezone());
+    } else if (this.hasCapability('fuel_station_open')) {
+      open = this.getCapabilityValue('fuel_station_open');
+    }
+
+    return {
+      deviceId: this.getId(),
+      name: this.getName(),
+      address: (this.hasCapability('fuel_station_address') && this.getCapabilityValue('fuel_station_address'))
+        || this.getSetting('address') || '',
+      open,
+      lastUpdate: this.hasCapability('fuel_last_update') ? this.getCapabilityValue('fuel_last_update') : null,
+      fuels,
+    };
   }
 
 };

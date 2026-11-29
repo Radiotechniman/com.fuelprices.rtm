@@ -1,0 +1,387 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    * { box-sizing: border-box; }
+    body.homey-widget {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--homey-text-color, #1c1c1e);
+      background-color: var(--homey-background-color, #ffffff);
+      overflow: hidden;
+    }
+
+    .header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 11px;
+    }
+    .header-left { min-width: 0; flex: 1; }
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .status-pill {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .status-pill.open {
+      background: rgba(27, 127, 92, 0.16);
+      color: #1B7F5C;
+    }
+    .status-pill.closed {
+      background: rgba(217, 72, 59, 0.16);
+      color: #d9483b;
+    }
+    .status-pill .dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .address {
+      font-size: 12px;
+      color: var(--homey-text-color-light, rgba(128, 128, 128, 0.9));
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .refresh-btn {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--homey-line-color, rgba(128, 128, 128, 0.22));
+      background: rgba(128, 128, 128, 0.07);
+      color: var(--homey-text-color-light, rgba(128, 128, 128, 0.9));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+    .refresh-btn:active { transform: scale(0.92); }
+    .refresh-btn.spinning svg { animation: spin 0.8s linear infinite; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .totem {
+      display: flex;
+      flex-direction: column;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--homey-line-color, rgba(128, 128, 128, 0.2));
+      background: rgba(128, 128, 128, 0.06);
+    }
+    .fuel-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+    }
+    .fuel-row + .fuel-row {
+      border-top: 1px solid var(--homey-line-color-light, rgba(128, 128, 128, 0.14));
+    }
+
+    .eu-badge {
+      flex-shrink: 0;
+      width: 38px;
+      height: 28px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: #ffffff;
+      background: #1B7F5C;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+    }
+    .eu-badge.EURO95 { background: #1B7F5C; border-radius: 14px; }
+    .eu-badge.EURO98 { background: #0F766E; border-radius: 14px; }
+    .eu-badge.DIESEL { background: #2D333B; border-radius: 5px; }
+    .eu-badge.DIESEL_SPECIAL { background: #2D333B; color: #FBBF24; border-radius: 5px; }
+    .eu-badge.AUTOGAS { background: #2563EB; border-radius: 6px; }
+    .eu-badge.CNG { background: #0284C7; border-radius: 6px; }
+
+    .fuel-main {
+      flex: 1;
+      min-width: 0;
+    }
+    .fuel-name {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .range-wrap {
+      margin-top: 5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .range-label {
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+      color: var(--homey-text-color-light, rgba(128, 128, 128, 0.85));
+      flex-shrink: 0;
+    }
+    .range-track {
+      position: relative;
+      flex: 1;
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(27, 127, 92, 0.45), rgba(217, 72, 59, 0.45));
+    }
+    .range-dot {
+      position: absolute;
+      top: 50%;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--homey-text-color, #1c1c1e);
+      border: 1.5px solid var(--homey-background-color, #ffffff);
+      transform: translate(-50%, -50%);
+    }
+
+    .price-box {
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      padding: 5px 8px;
+      border-radius: 7px;
+      background: rgba(128, 128, 128, 0.1);
+    }
+    .price-box .cur { font-size: 12px; font-weight: 700; margin-right: 1px; opacity: 0.78; }
+    .price-box .frac { font-size: 11px; font-weight: 700; vertical-align: super; margin-left: 0.5px; }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--homey-text-color-light, rgba(128, 128, 128, 0.85));
+      font-variant-numeric: tabular-nums;
+    }
+
+    .empty {
+      padding: 20px 8px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--homey-text-color-light, rgba(128, 128, 128, 0.9));
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body class="homey-widget">
+  <div id="root"></div>
+
+  <script type="text/javascript">
+    function onHomeyReady(Homey) {
+      var root = document.getElementById('root');
+      var settings = Homey.getSettings() || {};
+      var deviceId = settings.device && typeof settings.device === 'object'
+        ? settings.device.id
+        : (settings.device || '');
+      var showRange = settings.show_range !== false;
+      var readySent = false;
+      var refreshing = false;
+
+      var t = function (key) { return Homey.__(key); };
+      var dec = t('widget.decimal_sep') || ',';
+
+      var BADGES = {
+        EURO95: 'E10',
+        EURO98: 'E5',
+        DIESEL: 'B7',
+        DIESEL_SPECIAL: 'B7+',
+        AUTOGAS: 'LPG',
+        CNG: 'CNG',
+      };
+
+      function fmtNum(val, digits) {
+        return Number(val).toFixed(digits).replace('.', dec);
+      }
+
+      function el(tag, cls, text) {
+        var node = document.createElement(tag);
+        if (cls) node.className = cls;
+        if (text !== undefined && text !== null) node.textContent = text;
+        return node;
+      }
+
+      function createPriceEl(value) {
+        var wrap = el('div', 'price-box');
+        if (typeof value !== 'number') {
+          wrap.textContent = '-';
+          return wrap;
+        }
+        var fixed = value.toFixed(3);
+        var main = fixed.slice(0, -1).replace('.', dec);
+        var third = fixed.slice(-1);
+        wrap.appendChild(el('span', 'cur', '\u20AC'));
+        wrap.appendChild(el('span', 'main', main));
+        wrap.appendChild(el('sup', 'frac', third));
+        return wrap;
+      }
+
+      function createRefreshButton(onClick) {
+        var btn = el('button', 'refresh-btn');
+        btn.type = 'button';
+        btn.setAttribute('aria-label', t('widget.refresh'));
+        btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>';
+        if (refreshing) btn.classList.add('spinning');
+        btn.addEventListener('click', onClick);
+        return btn;
+      }
+
+      function syncHeight() {
+        requestAnimationFrame(function () {
+          var cs = window.getComputedStyle(document.body);
+          var pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+          var h = Math.max(96, Math.ceil(root.getBoundingClientRect().height + pad));
+          if (!readySent) {
+            readySent = true;
+            Homey.ready({ height: h });
+          } else {
+            Homey.setHeight(h);
+          }
+        });
+      }
+
+      function render(data) {
+        root.innerHTML = '';
+
+        if (!data || data.empty) {
+          root.appendChild(el('div', 'empty', t('widget.no_station_device')));
+          syncHeight();
+          return;
+        }
+
+        // Header
+        var header = el('div', 'header');
+        var left = el('div', 'header-left');
+        var titleRow = el('div', 'title-row');
+        // Strip the "(City, 1.2 km)" suffix if address is already shown underneath.
+        var cleanName = data.name.replace(/\s*\([^)]*km\)\s*$/, '');
+        titleRow.appendChild(el('div', 'title', cleanName));
+
+        if (data.open === true || data.open === false) {
+          var pill = el('span', 'status-pill ' + (data.open ? 'open' : 'closed'));
+          pill.appendChild(el('span', 'dot'));
+          pill.appendChild(document.createTextNode(t(data.open ? 'widget.open' : 'widget.closed')));
+          titleRow.appendChild(pill);
+        }
+
+        left.appendChild(titleRow);
+        if (data.address) left.appendChild(el('div', 'address', data.address));
+        header.appendChild(left);
+        header.appendChild(createRefreshButton(doRefresh));
+        root.appendChild(header);
+
+        // Fuel board
+        if (!data.fuels || data.fuels.length === 0) {
+          root.appendChild(el('div', 'empty', t('widget.waiting_data')));
+        } else {
+          var totem = el('div', 'totem');
+          data.fuels.forEach(function (f) {
+            var row = el('div', 'fuel-row');
+            var badgeText = BADGES[f.type] || (f.type || 'FUEL').slice(0, 4);
+            row.appendChild(el('span', 'eu-badge ' + (f.type || ''), badgeText));
+
+            var main = el('div', 'fuel-main');
+            main.appendChild(el('div', 'fuel-name', f.label));
+
+            if (showRange && typeof f.lowestEver === 'number' && typeof f.highestEver === 'number' && f.highestEver > f.lowestEver) {
+              var pct = Math.max(0, Math.min(100, ((f.price - f.lowestEver) / (f.highestEver - f.lowestEver)) * 100));
+              var rw = el('div', 'range-wrap');
+              rw.appendChild(el('span', 'range-label', fmtNum(f.lowestEver, 3)));
+              var track = el('div', 'range-track');
+              var dot = el('span', 'range-dot');
+              dot.style.left = pct.toFixed(1) + '%';
+              track.appendChild(dot);
+              rw.appendChild(track);
+              rw.appendChild(el('span', 'range-label', fmtNum(f.highestEver, 3)));
+              main.appendChild(rw);
+            }
+
+            row.appendChild(main);
+            row.appendChild(createPriceEl(f.price));
+            totem.appendChild(row);
+          });
+          root.appendChild(totem);
+        }
+
+        if (data.lastUpdate) {
+          root.appendChild(el('div', 'footer', t('widget.updated') + ' ' + data.lastUpdate));
+        }
+
+        syncHeight();
+      }
+
+      function fetchAndRender() {
+        var qs = '?deviceId=' + encodeURIComponent(deviceId);
+        Homey.api('GET', '/' + qs, {})
+          .then(render)
+          .catch(function () {
+            root.innerHTML = '';
+            root.appendChild(el('div', 'empty', t('widget.load_error')));
+            syncHeight();
+          });
+      }
+
+      function doRefresh() {
+        if (refreshing) return;
+        refreshing = true;
+        var btn = root.querySelector('.refresh-btn');
+        if (btn) btn.classList.add('spinning');
+        Homey.api('POST', '/refresh', { deviceId: deviceId })
+          .then(function (data) {
+            refreshing = false;
+            render(data);
+          })
+          .catch(function () {
+            refreshing = false;
+            fetchAndRender();
+          });
+      }
+
+      Homey.on('fuel_prices_updated', function (ev) {
+        if (!ev || ev.driver === 'station') fetchAndRender();
+      });
+
+      fetchAndRender();
+    }
+  </script>
+</body>
+</html>
