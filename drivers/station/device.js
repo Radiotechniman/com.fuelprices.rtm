@@ -16,6 +16,7 @@ module.exports = class StationDevice extends Homey.Device {
     this.timer = null;
     this.deleted = false;
     this.lastOpeningHours = null;
+    this.lastError = null;
     this.reschedule();
     // Respect auto_refresh=false on app restarts; a newly added device defaults to auto_refresh=true.
     if (this.getSetting('auto_refresh') !== false) {
@@ -38,6 +39,27 @@ module.exports = class StationDevice extends Homey.Device {
 
   getScheduleInfo() {
     return { name: this.getName(), intervalMinutes: this.intervalMinutes, custom: this.getSetting('interval') > 0 };
+  }
+
+  getDiagnosticInfo() {
+    const widget = this.getWidgetData();
+    return {
+      driver: 'station',
+      name: this.getName(),
+      stationId: this.getData().id,
+      address: widget.address,
+      autoRefresh: this.getSetting('auto_refresh') !== false,
+      intervalMinutes: this.intervalMinutes,
+      lastUpdate: widget.lastUpdate,
+      lastError: this.lastError,
+      open: widget.open,
+      fuels: widget.fuels.map(f => ({
+        type: f.type,
+        price: f.price,
+        lowestEver: f.lowestEver,
+        highestEver: f.highestEver,
+      })),
+    };
   }
 
   async onSettings({ newSettings, changedKeys }) {
@@ -77,17 +99,27 @@ module.exports = class StationDevice extends Homey.Device {
       if (this.deleted) return;
       const station = stations.find(s => s.id === id);
       if (!station) throw new Error('Station not found in ANWB data');
+      this.lastError = null;
       await this.unsetWarning();
       await this.update(station);
+      const priceSummary = Object.entries(station.prices)
+        .map(([k, v]) => `${k}=€${v.toFixed(3)}`)
+        .join(', ');
       this.homey.app.logRefresh({
         device: this.getName(),
         ok: true,
         ms: Date.now() - started,
-        detail: `${Object.keys(station.prices).length} fuel prices`,
+        detail: `${station.id}: ${priceSummary || 'no prices'}`,
       });
+      if (this.homey.app.isDebugEnabled()) {
+        this.homey.app.debugLog(
+          `${this.getName()} (${station.id})`,
+          JSON.stringify({ address: station.address, prices: station.prices }),
+        );
+      }
     } catch (err) {
       if (this.deleted) return;
-      this.error('Refresh failed:', err.message);
+      this.lastError = err.message;
       this.homey.app.logRefresh({ device: this.getName(), ok: false, ms: Date.now() - started, detail: err.message });
       await this.setWarning(err.message).catch(this.error);
       if (throwOnError) throw err;

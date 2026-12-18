@@ -8,12 +8,25 @@ const MAX_LOG = 100;
 module.exports = class FuelPricesApp extends Homey.App {
 
   async onInit() {
-    this.log('Fuel Prices app started');
+    this.log(`Tankradar v${this.manifest.version} started`);
     this.refreshLog = [];
     this.homey.settings.on('set', key => {
       if (key === 'defaultInterval') this.rescheduleDevices();
+      if (key === 'debugLogging') {
+        this.log(`Debug logging ${this.isDebugEnabled() ? 'enabled' : 'disabled'}`);
+      }
     });
     this.registerWidgets();
+  }
+
+  isDebugEnabled() {
+    return this.homey.settings.get('debugLogging') === true;
+  }
+
+  debugLog(...args) {
+    if (this.isDebugEnabled()) {
+      this.log('[DEBUG]', ...args);
+    }
   }
 
   registerWidgets() {
@@ -269,25 +282,42 @@ module.exports = class FuelPricesApp extends Homey.App {
   }
 
   // One line per refresh, newest last; kept in memory to avoid flash wear.
+  // Also written to app stdout/stderr so Homey Diagnostics Reports include refresh history.
   logRefresh({ device, ok, ms, detail }) {
     if (!this.refreshLog) this.refreshLog = [];
     this.refreshLog.push({ t: Date.now(), device, ok, ms, detail });
     if (this.refreshLog.length > MAX_LOG) {
       this.refreshLog = this.refreshLog.slice(-MAX_LOG);
     }
+    const line = `[refresh] ${device}: ${ok ? 'OK' : 'ERROR'} (${ms}ms)${detail ? ` - ${detail}` : ''}`;
+    if (ok) this.log(line);
+    else this.error(line);
   }
 
   clearLog() {
     this.refreshLog = [];
   }
 
-  // Current schedule per device and recent refresh log, for the settings page.
+  // Current schedule per device, diagnostic snapshots and recent refresh log, for the settings page.
   getStatus() {
     const devices = [];
+    const diagnostics = [];
     Object.values(this.homey.drivers.getDrivers()).forEach(driver => {
-      driver.getDevices().forEach(device => devices.push(device.getScheduleInfo()));
+      driver.getDevices().forEach(device => {
+        devices.push(device.getScheduleInfo());
+        if (typeof device.getDiagnosticInfo === 'function') {
+          diagnostics.push(device.getDiagnosticInfo());
+        }
+      });
     });
-    return { defaultInterval: this.getDefaultInterval(), devices, log: this.refreshLog || [] };
+    return {
+      appVersion: this.manifest.version,
+      defaultInterval: this.getDefaultInterval(),
+      debugLogging: this.isDebugEnabled(),
+      devices,
+      diagnostics,
+      log: this.refreshLog || [],
+    };
   }
 
 };

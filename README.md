@@ -34,6 +34,15 @@ Prices and station information come from the ANWB fuel price service; addresses 
 
 Questions, feedback or issues? Join the topic on the [Homey Community Forum](https://community.homey.app/t/app-pro-nl-brandstofprijzen/162606).
 
+### Troubleshooting price differences
+
+To verify a reported price directly against the live PDOK & ANWB data used by the app:
+
+```
+node scripts/check-anwb.js "Laren" --radius 5 --fuel EURO95
+node scripts/check-anwb.js "1251RL" --filter "Willenborg" --raw
+```
+
 ## Credits
 
 Icons via [svgrepo.com](https://www.svgrepo.com).

@@ -7,12 +7,25 @@
   <style>
     .field { margin-bottom: 1em; }
     label { display: block; margin-bottom: .25em; font-weight: bold; }
-    input { width: 8em; box-sizing: border-box; font-size: 1em; padding: .5em; }
+    label.inline { display: flex; align-items: center; gap: .5em; font-weight: normal; cursor: pointer; }
+    input[type="number"] { width: 8em; box-sizing: border-box; font-size: 1em; padding: .5em; }
     .hint { color: #888; font-size: .9em; margin-top: .25em; }
     table { width: 100%; border-collapse: collapse; font-size: .9em; }
     th, td { text-align: left; padding: .3em .5em; border-bottom: 1px solid rgba(128, 128, 128, .3); }
     .err { color: #d33; }
-    #saved { margin-left: 1em; color: #1B7F5C; }
+    #saved, #copy-status { margin-left: .75em; color: #1B7F5C; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5em; margin-top: .75em; }
+    #diag-box { display: none; margin-top: .75em; }
+    #diag-text {
+      width: 100%;
+      min-height: 11em;
+      box-sizing: border-box;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: .82em;
+      padding: .6em;
+      border: 1px solid rgba(128, 128, 128, .4);
+      border-radius: 6px;
+    }
     h2 { margin-top: 1.5em; }
   </style>
 </head>
@@ -27,13 +40,31 @@
   </div>
   <table id="devices"></table>
 
+  <h2 data-i18n="settings.troubleshooting"></h2>
+  <div class="field">
+    <label class="inline">
+      <input id="debug-logging" type="checkbox">
+      <span data-i18n="settings.debug_logging"></span>
+    </label>
+    <div class="hint" data-i18n="settings.debug_hint"></div>
+  </div>
+
   <h2 data-i18n="settings.log"></h2>
   <div id="summary" class="hint"></div>
   <table id="log"></table>
-  <p><button id="clear" data-i18n="settings.clear"></button></p>
+  <div class="actions">
+    <button id="copy-diag" class="hy-button-primary" data-i18n="settings.copy_diagnostics"></button>
+    <button id="clear" data-i18n="settings.clear"></button>
+    <span id="copy-status"></span>
+  </div>
+  <div id="diag-box">
+    <div id="diag-hint" class="hint"></div>
+    <textarea id="diag-text" readonly></textarea>
+  </div>
 
   <script type="application/javascript">
     function onHomeyReady(Homey) {
+      var lastStatus = null;
       var t = function (k) { return Homey.__(k); };
       document.querySelectorAll('[data-i18n]').forEach(function (el) {
         el.textContent = t(el.getAttribute('data-i18n'));
@@ -60,6 +91,27 @@
         return new Date(ms).toLocaleString(undefined, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
       };
 
+      function buildDiagnosticReport(status) {
+        var payload = {
+          app: 'Tankradar (com.fuelprices.rtm)',
+          version: status.appVersion || '-',
+          generatedAt: new Date().toISOString(),
+          defaultIntervalMin: status.defaultInterval,
+          debugLogging: Boolean(status.debugLogging),
+          devices: status.diagnostics || [],
+          recentLog: (status.log || []).slice(-25).map(function (e) {
+            return {
+              time: new Date(e.t).toISOString(),
+              device: e.device,
+              ok: e.ok,
+              ms: e.ms,
+              detail: e.detail || '',
+            };
+          }),
+        };
+        return JSON.stringify(payload, null, 2);
+      }
+
       function renderLog(log) {
         log = log || [];
         var failed = log.filter(function (e) { return !e.ok; }).length;
@@ -76,10 +128,12 @@
 
       function renderStatus() {
         Homey.api('GET', '/status', null, function (err, status) {
-          if (err) return;
+          if (err || !status) return;
+          lastStatus = status;
           document.getElementById('interval').value = status.defaultInterval;
+          document.getElementById('debug-logging').checked = Boolean(status.debugLogging);
           fill(document.getElementById('devices'), [t('settings.device'), t('settings.interval')],
-            status.devices.map(function (d) {
+            (status.devices || []).map(function (d) {
               var text = d.intervalMinutes == null ? t('settings.manual')
                 : d.intervalMinutes + ' min' + (d.custom ? ' (' + t('settings.own') + ')' : '');
               return row([d.name, text]);
@@ -98,6 +152,45 @@
           setTimeout(renderStatus, 500);
         });
       });
+
+      document.getElementById('debug-logging').addEventListener('change', function (e) {
+        var enabled = Boolean(e.target.checked);
+        Homey.set('debugLogging', enabled, function (err) {
+          if (!err && lastStatus) lastStatus.debugLogging = enabled;
+        });
+      });
+
+      document.getElementById('copy-diag').addEventListener('click', function () {
+        Homey.api('GET', '/status', null, function (err, status) {
+          if (err || !status) return;
+          lastStatus = status;
+          var text = buildDiagnosticReport(status);
+          var box = document.getElementById('diag-box');
+          var textarea = document.getElementById('diag-text');
+          var hint = document.getElementById('diag-hint');
+          var copyStatus = document.getElementById('copy-status');
+          textarea.value = text;
+          box.style.display = 'block';
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              hint.textContent = '';
+              copyStatus.textContent = t('settings.copied');
+            }).catch(function () {
+              hint.textContent = t('settings.copy_manual');
+              copyStatus.textContent = '';
+              textarea.focus();
+              textarea.select();
+            });
+          } else {
+            hint.textContent = t('settings.copy_manual');
+            copyStatus.textContent = '';
+            textarea.focus();
+            textarea.select();
+          }
+        });
+      });
+
       document.getElementById('clear').addEventListener('click', function () {
         Homey.api('DELETE', '/log', null, renderStatus);
       });

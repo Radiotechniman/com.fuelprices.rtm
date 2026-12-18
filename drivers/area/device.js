@@ -13,6 +13,7 @@ module.exports = class AreaDevice extends Homey.Device {
     this.timer = null;
     this.deleted = false;
     this.lastStations = null;
+    this.lastError = null;
     if (!this.hasCapability('fuel_last_update')) await this.addCapability('fuel_last_update');
     this.reschedule();
     // Respect auto_refresh=false on app restarts; a newly added device defaults to auto_refresh=true.
@@ -36,6 +37,36 @@ module.exports = class AreaDevice extends Homey.Device {
 
   getScheduleInfo() {
     return { name: this.getName(), intervalMinutes: this.intervalMinutes, custom: this.getSetting('interval') > 0 };
+  }
+
+  getDiagnosticInfo() {
+    const { fuelType } = this.getStore();
+    const cheapest = this.getStoreValue('cheapest') || null;
+    const topStations = Array.isArray(this.lastStations)
+      ? [...this.lastStations]
+        .sort((a, b) => (a.price - b.price) || (a.distanceKm - b.distanceKm))
+        .slice(0, 5)
+        .map(s => ({ id: s.id, title: s.title, address: s.address, distanceKm: s.distanceKm, price: s.price }))
+      : [];
+    return {
+      driver: 'area',
+      name: this.getName(),
+      fuelType: fuelType || null,
+      address: this.getSetting('address') || '',
+      radiusKm: this.getSetting('radius'),
+      autoRefresh: this.getSetting('auto_refresh') !== false,
+      intervalMinutes: this.intervalMinutes,
+      lastUpdate: this.getCapabilityValue('fuel_last_update'),
+      lastError: this.lastError,
+      lowestPrice: this.getCapabilityValue('measure_fuel_price'),
+      averagePrice: this.getCapabilityValue('fuel_price_average'),
+      changeDay: this.getCapabilityValue('fuel_price_change_day'),
+      changeWeek: this.getCapabilityValue('fuel_price_change_week'),
+      cheapestStation: this.getCapabilityValue('fuel_station_name'),
+      cheapestStationId: cheapest ? cheapest.id : null,
+      stationCount: this.getCapabilityValue('fuel_station_count'),
+      topStations,
+    };
   }
 
   async onSettings({ newSettings, changedKeys }) {
@@ -74,21 +105,32 @@ module.exports = class AreaDevice extends Homey.Device {
       if (this.deleted) return;
       const priced = stations.filter(s => typeof s.prices[fuelType] === 'number');
       if (priced.length === 0) {
+        this.lastError = 'no stations';
         await this.setWarning(this.homey.__('error.no_stations'));
         this.homey.app.logRefresh({ device: this.getName(), ok: false, ms: Date.now() - started, detail: 'no stations' });
         return;
       }
+      this.lastError = null;
       await this.unsetWarning();
-      await this.update(priced, fuelType);
+      const cheapest = await this.update(priced, fuelType);
+      const lowestPrice = this.getCapabilityValue('measure_fuel_price');
+      const priceStr = typeof lowestPrice === 'number' ? `€${lowestPrice.toFixed(3)}` : '-';
       this.homey.app.logRefresh({
         device: this.getName(),
         ok: true,
         ms: Date.now() - started,
-        detail: `${priced.length} stations, lowest ${this.getCapabilityValue('measure_fuel_price')}`,
+        detail: `${priced.length} stations, lowest ${priceStr} @ ${cheapest.title} (${cheapest.id})`,
       });
+      if (this.homey.app.isDebugEnabled()) {
+        const top5 = [...priced]
+          .sort((a, b) => (a.prices[fuelType] - b.prices[fuelType]) || (a.distanceKm - b.distanceKm))
+          .slice(0, 5)
+          .map(s => `${s.id} ${s.title}: €${s.prices[fuelType].toFixed(3)} (${(Math.round(s.distanceKm * 10) / 10)}km)`);
+        this.homey.app.debugLog(`${this.getName()} [${fuelType}, r=${radiusKm}km] top 5:`, top5.join(' | '));
+      }
     } catch (err) {
       if (this.deleted) return;
-      this.error('Refresh failed:', err.message);
+      this.lastError = err.message;
       this.homey.app.logRefresh({ device: this.getName(), ok: false, ms: Date.now() - started, detail: err.message });
       await this.setWarning(err.message).catch(this.error);
       if (throwOnError) throw err;
@@ -171,6 +213,7 @@ module.exports = class AreaDevice extends Homey.Device {
     }));
 
     this.homey.app.notifyWidgets({ driver: 'area', deviceId: this.getId() });
+    return cheapest;
   }
 
   getWidgetData({ count = 5, sort = 'price' } = {}) {

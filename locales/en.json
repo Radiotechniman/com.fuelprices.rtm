@@ -38,7 +38,13 @@
     "duration": "Duration",
     "info": "Info",
     "error": "Error",
-    "clear": "Clear log"
+    "clear": "Clear log",
+    "troubleshooting": "Troubleshooting",
+    "debug_logging": "Enable debug logging",
+    "debug_hint": "Logs top nearby stations and raw ANWB prices into Homey Diagnostics Reports (Apps → Tankradar → Gear → Create Diagnostics Report).",
+    "copy_diagnostics": "Copy diagnostic info",
+    "copied": "Copied to clipboard",
+    "copy_manual": "Select and copy the text below:"
   },
   "widget": {
     "decimal_sep": ".",

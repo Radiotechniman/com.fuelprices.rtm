@@ -38,7 +38,13 @@
     "duration": "Duur",
     "info": "Info",
     "error": "Fout",
-    "clear": "Log wissen"
+    "clear": "Log wissen",
+    "troubleshooting": "Probleemoplossing",
+    "debug_logging": "Debug-logging inschakelen",
+    "debug_hint": "Logt extra ANWB-stationgegevens en prijzen mee in Homey Diagnostische rapporten (Apps → Tankradar → Tandwiel → Diagnostisch rapport maken).",
+    "copy_diagnostics": "Kopieer diagnose-info",
+    "copied": "Gekopieerd naar klembord",
+    "copy_manual": "Selecteer en kopieer de tekst hieronder:"
   },
   "widget": {
     "decimal_sep": ",",
