@@ -10,5 +10,9 @@
   "1.1.0": {
     "en": "Added 8 Homey Dashboard widgets: cheapest stations list, station price board, fuel prices overview, single fuel price, refuel-or-wait gauge, full tank cost calculator, 7-day price chart, and 2-station comparison.",
     "nl": "8 Homey Dashboard-widgets toegevoegd: goedkoopste pompen, tankstation prijzenbord, brandstofoverzicht, enkele brandstofprijs, tanken-of-wachten prijsmeter, volle tank-kosten, 7-daagse prijsgrafiek en vergelijk 2 pompen."
+  },
+  "1.1.1": {
+    "en": "Renamed app to Tankradar, added new app and distinct driver images, updated description and plain-text readme, removed parentheses from driver and widget names, and redesigned all widget previews without text or numbers.",
+    "nl": "App hernoemd naar Tankradar, nieuwe app- en onderscheidende driver-afbeeldingen toegevoegd, beschrijving en readme aangepast aan App Store-richtlijnen, haakjes uit driver- en widgetnamen verwijderd en alle widget-previews opnieuw ontworpen zonder tekst of cijfers."
   }
 }

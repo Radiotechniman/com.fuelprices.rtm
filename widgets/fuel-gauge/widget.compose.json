@@ -1,7 +1,7 @@
 {
   "name": {
-    "en": "Refuel or wait? (Gauge)",
-    "nl": "Tanken of wachten? (Prijsmeter)"
+    "en": "Refuel or wait?",
+    "nl": "Tanken of wachten?"
   },
   "height": 230,
   "transparent": false,

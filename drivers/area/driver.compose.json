@@ -1,5 +1,5 @@
 {
-  "name": { "en": "Fuel price (area)", "nl": "Brandstofprijs (gebied)" },
+  "name": { "en": "Fuel price area", "nl": "Brandstofprijs gebied" },
   "class": "sensor",
   "platforms": ["local"],
   "connectivity": [],

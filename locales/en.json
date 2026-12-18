@@ -43,7 +43,7 @@
   "widget": {
     "decimal_sep": ".",
     "refresh": "Refresh",
-    "no_area_device": "Add a Fuel price (area) device first.",
+    "no_area_device": "Add a Fuel price area device first.",
     "no_station_device": "Add a Fuel station device first.",
     "no_devices": "Add a fuel price or station device first.",
     "stations": "stations",
@@ -57,7 +57,7 @@
     "open": "Open",
     "closed": "Closed",
     "updated": "Updated",
-    "overview_title": "Fuel Prices",
+    "overview_title": "Tankradar",
     "areas": "Areas",
     "stations_heading": "Stations",
     "good_deal": "Good price!",

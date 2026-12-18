@@ -1,19 +1,19 @@
 {
   "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
   "id": "com.fuelprices.rtm",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "compatibility": ">=12.4.0",
   "sdk": 3,
   "platforms": [
     "local"
   ],
   "name": {
-    "en": "Fuel Prices",
-    "nl": "Brandstofprijzen"
+    "en": "Tankradar",
+    "nl": "Tankradar"
   },
   "description": {
-    "en": "Track fuel prices at the pump in your area or at a specific station. Netherlands only for now. Icons via svgrepo.com.",
-    "nl": "Volg de brandstofprijzen aan de pomp in jouw omgeving of bij een specifiek tankstation. Voorlopig alleen voor Nederland. Iconen via svgrepo.com."
+    "en": "Fill up when the price is right.",
+    "nl": "Tank altijd op het juiste moment voor de beste prijs."
   },
   "category": [
     "tools"
@@ -27,6 +27,13 @@
   },
   "author": {
     "name": "radiotechniman"
+  },
+  "contributors": {
+    "developers": [
+      {
+        "name": "Icons via svgrepo.com"
+      }
+    ]
   },
   "homeyCommunityTopicId": 162606,
   "api": {
@@ -456,8 +463,8 @@
   "drivers": [
     {
       "name": {
-        "en": "Fuel price (area)",
-        "nl": "Brandstofprijs (gebied)"
+        "en": "Fuel price area",
+        "nl": "Brandstofprijs gebied"
       },
       "class": "sensor",
       "platforms": [
@@ -895,8 +902,8 @@
     },
     "fuel-gauge": {
       "name": {
-        "en": "Refuel or wait? (Gauge)",
-        "nl": "Tanken of wachten? (Prijsmeter)"
+        "en": "Refuel or wait?",
+        "nl": "Tanken of wachten?"
       },
       "height": 230,
       "transparent": false,

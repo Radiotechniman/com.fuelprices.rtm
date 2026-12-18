@@ -43,7 +43,7 @@
   "widget": {
     "decimal_sep": ",",
     "refresh": "Verversen",
-    "no_area_device": "Voeg eerst een Brandstofprijs (gebied)-apparaat toe.",
+    "no_area_device": "Voeg eerst een Brandstofprijs gebied-apparaat toe.",
     "no_station_device": "Voeg eerst een Tankstation-apparaat toe.",
     "no_devices": "Voeg eerst een brandstofprijs- of tankstation-apparaat toe.",
     "stations": "stations",
@@ -57,7 +57,7 @@
     "open": "Open",
     "closed": "Gesloten",
     "updated": "Bijgewerkt",
-    "overview_title": "Brandstofprijzen",
+    "overview_title": "Tankradar",
     "areas": "Gebieden",
     "stations_heading": "Tankstations",
     "good_deal": "Goed moment!",
